@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رفيق القرآن - متابعة الاستماع</title>
+<style>
+body { font-family: Arial; direction: rtl; background: #f4f6f8; text-align: center; margin:0; padding:0; }
+h1 { background: #1b5e20; color: white; padding: 15px; margin:0; }
+.stats { background: white; padding: 15px; margin: 10px auto; max-width: 600px; border-radius: 10px; }
+.container { max-width:600px; margin:auto; padding-bottom:40px; }
+.surah { background:white; margin:6px; padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; }
+button { background:#2e7d32; color:white; border:none; border-radius:6px; padding:6px 12px; cursor:pointer; }
+button:hover { background:#1b5e20; }
+</style>
+</head>
+<body>
+<h1>📖 رفيق القرآن</h1>
+<div class="stats">
+  <div>استماع اليوم: <span id="today">0</span></div>
+  <div>إجمالي الاستماع: <span id="total">0</span></div>
+  <div>أيام متتالية: <span id="streak">0</span></div>
+</div>
+<div class="container" id="list"></div>
+<script>
+const surahs = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف",
+"الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء",
+"الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء",
+"النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس",
+"الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف",
+"محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة",
+"الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق",
+"التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة",
+"الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق",
+"البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح",
+"التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر",
+"الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+let data = JSON.parse(localStorage.getItem("quranPWA")) || {};
+function save(){ localStorage.setItem("quranPWA", JSON.stringify(data)); }
+function todayKey() { const d = new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function addListen(name){
+  if(!data[name]) data[name]={total:0,days:{}};
+  data[name].total++;
+  const key=todayKey();
+  if(!data[name].days[key]) data[name].days[key]=0;
+  data[name].days[key]++;
+  save(); render(); updateStats();
+}
+function render(){
+  const list=document.getElementById("list");
+  list.innerHTML="";
+  surahs.forEach(surah => {
+    let count = data[surah]?.total || 0;
+    list.innerHTML += `<div class="surah"><span>${surah} (${count})</span><button onclick="addListen('${surah}')">استمعت</button></div>`;
+  });
+}
+function updateStats(){
+  let today=0,total=0,streak=0;
+  const key=todayKey();
+  Object.values(data).forEach(s=>{
+    total+=s.total;
+    if(s.days[key]) today+=s.days[key];
+  });
+  let d=new Date();
+  while(true){
+    let k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+    let found=false;
+    for(let s in data){ if(data[s].days[k]){ found=true; break; } }
+    if(found){ streak++; d.setDate(d.getDate()-1); } else break;
+  }
+  document.getElementById("today").innerText=today;
+  document.getElementById("total").innerText=total;
+  document.getElementById("streak").innerText=streak;
+}
+render(); updateStats();
+</script>
+</body>
+</html>
